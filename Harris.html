@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Happy New Year</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+body{
+ margin:0;
+ background:black;
+ color:white;
+ font-family:Arial;
+ text-align:center;
+}
+
+.page{
+ height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
+}
+
+/* Buttons */
+button{
+ margin-top:12px;
+ padding:10px 28px;
+ border:none;
+ border-radius:25px;
+ background:gold;
+ color:black;
+ font-size:18px;
+ font-weight:bold;
+}
+
+/* Input */
+input{
+ width:80%;
+ padding:12px;
+ border-radius:30px;
+ border:none;
+ outline:none;
+ text-align:center;
+ font-size:18px;
+}
+
+/* Text Styles */
+.big{
+ font-size:42px;
+ color:gold;
+ text-shadow:0 0 25px gold;
+}
+
+.line{
+ font-size:22px;
+ width:90%;
+ margin-top:10px;
+}
+
+/* FINAL PAGE FIX */
+#p3{
+ position:relative;
+ overflow:hidden;
+}
+
+#p3 p{
+ position:relative;
+ z-index:5;
+}
+
+canvas{
+ position:absolute;
+ top:0;
+ left:0;
+ width:100%;
+ height:100%;
+ z-index:1;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div id="p1" class="page">
+<h2>✨ Enter Your Name ✨</h2>
+<input id="user" placeholder="Write name...">
+<button onclick="go2()">Next</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="p2" class="page" style="display:none">
+<p class="big" id="showName"></p>
+<p class="line" id="dua"></p>
+<button onclick="go3()">Next</button>
+</div>
+
+<!-- PAGE 3 FINAL -->
+<div id="p3" class="page" style="display:none">
+<canvas id="fire"></canvas>
+
+<p class="big" id="finalName"></p>
+<p class="line" style="color:white; text-shadow:0 0 20px gold;">
+🎉 Happy New Year 2026 🎉
+</p>
+</div>
+
+<script>
+
+// PAGE 1 → PAGE 2
+function go2(){
+ let n = document.getElementById("user").value;
+ if(n.trim()=="") return;
+
+ let lines = [
+ "Allah tumhari zindagi khushiyon se bhar de ❤️",
+ "May this year bring success & peace 🌟",
+ "Allah apko sehat, khushi aur kamyabi dey 🤲",
+ "This year will be your best InshaAllah ✨",
+ "Hamesha muskuraate raho 😊"
+ ];
+
+ document.getElementById("showName").innerText = n;
+ document.getElementById("dua").innerText =
+ lines[Math.floor(Math.random()*lines.length)];
+
+ gsap.to("#p1",{opacity:0,duration:0.5,onComplete:()=>{
+  p1.style.display="none";
+  p2.style.display="flex";
+  gsap.from("#p2",{opacity:0,scale:0.8,duration:0.6});
+ }});
+}
+
+// PAGE 2 → PAGE 3
+function go3(){
+ let n = document.getElementById("user").value;
+ document.getElementById("finalName").innerText = n;
+
+ gsap.to("#p2",{opacity:0,duration:0.5,onComplete:()=>{
+  p2.style.display="none";
+  p3.style.display="flex";
+  gsap.from("#finalName",{scale:0,y:50,duration:1,ease:"bounce"});
+  gsap.from("#p3 p",{opacity:0,y:40,duration:1});
+  startFireworks();
+ }});
+}
+
+
+// ******** FIREWORKS ********
+function startFireworks(){
+const canvas=document.getElementById("fire");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+function random(m){return Math.random()*m}
+function color(){
+ return "hsl("+random(360)+",100%,60%)";
+}
+
+function create(x,y){
+ for(let i=0;i<60;i++){
+  particles.push({
+   x:x,y:y,
+   r:2+random(3),
+   a:1,
+   dx:Math.cos(i)*random(6),
+   dy:Math.sin(i)*random(6),
+   c:color()
+  });
+ }
+}
+
+function loop(){
+ ctx.fillStyle="rgba(0,0,0,0.25)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ particles.forEach((p,i)=>{
+  p.x+=p.dx;
+  p.y+=p.dy;
+  p.a-=0.02;
+  if(p.a<=0) particles.splice(i,1);
+
+  ctx.beginPath();
+  ctx.fillStyle=p.c;
+  ctx.globalAlpha=p.a;
+  ctx.arc(p.x,p.y,p.r,0,2*Math.PI);
+  ctx.fill();
+ });
+
+ requestAnimationFrame(loop);
+}
+
+setInterval(()=>create(random(canvas.width),random(canvas.height)),700);
+loop();
+}
+</script>
+
+</body>
+</html>
